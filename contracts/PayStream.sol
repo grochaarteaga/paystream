@@ -21,9 +21,30 @@ contract PayStream {
     IERC20 public token;
     mapping(uint256 => PaymentRequest) public requests;
 
-    event RequestCreated(uint256 id, address payer, address payee, uint256 amount);
-    event RequestApproved(uint256 id);
-    event RequestCancelled(uint256 id);
+    /// EVENTS
+    event RequestCreated(
+        uint256 indexed id,
+        address indexed payer,
+        address indexed payee,
+        uint256 amount,
+        Status status
+    );
+
+    event RequestApproved(
+        uint256 indexed id,
+        address indexed payer,
+        address indexed payee,
+        uint256 amount,
+        Status status
+    );
+
+    event RequestCancelled(
+        uint256 indexed id,
+        address indexed payer,
+        address indexed payee,
+        uint256 amount,
+        Status status
+    );
 
     constructor(address _token) {
         token = IERC20(_token);
@@ -41,7 +62,14 @@ contract PayStream {
             Status.Pending
         );
 
-        emit RequestCreated(nextId, msg.sender, payee, amount);
+        emit RequestCreated(
+            nextId,
+            msg.sender,
+            payee,
+            amount,
+            Status.Pending
+        );
+
         return nextId;
     }
 
@@ -55,7 +83,13 @@ contract PayStream {
 
         token.safeTransferFrom(r.payer, r.payee, r.amount);
 
-        emit RequestApproved(id);
+        emit RequestApproved(
+            id,
+            r.payer,
+            r.payee,
+            r.amount,
+            Status.Approved
+        );
     }
 
     function cancelRequest(uint256 id) external {
@@ -66,6 +100,12 @@ contract PayStream {
 
         r.status = Status.Cancelled;
 
-        emit RequestCancelled(id);
+        emit RequestCancelled(
+            id,
+            r.payer,
+            r.payee,
+            r.amount,
+            Status.Cancelled
+        );
     }
 }
